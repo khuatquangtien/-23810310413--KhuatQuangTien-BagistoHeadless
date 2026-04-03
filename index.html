@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Phần 3 - Bagisto GraphQL Frontend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+
+    <header class="bg-blue-600 text-white p-6 rounded-lg shadow-lg mb-10 text-center">
+        <h1 class="text-3xl font-bold uppercase">Sinh viên: Khuất Quang Tiến</h1>
+        <p class="text-xl mt-2 font-mono">MSSV: [ĐIỀN MSSV CỦA BẠN VÀO ĐÂY]</p>
+    </header>
+
+    <div id="product-list" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        </div>
+
+    <script>
+        // URL API GraphQL của Bagisto
+        const GRAPHQL_ENDPOINT = "http://localhost/bagisto/my-bagisto/public/graphql";
+
+        async function fetchProducts() {
+            // Định nghĩa Query 2: Lấy 05 sản phẩm mới nhất
+            const query = `
+                query {
+                    products(first: 5) {
+                        data {
+                            id
+                            name
+                            price
+                            description
+                            url_key
+                        }
+                    }
+                }`;
+
+            try {
+                // Sử dụng Fetch API để gọi dữ liệu từ Headless API
+                const response = await fetch(GRAPHQL_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const result = await response.json();
+                const products = result.data.products.data;
+
+                const container = document.getElementById('product-list');
+                
+                // Lặp qua danh sách sản phẩm để tạo Card
+                products.forEach(product => {
+                    container.innerHTML += `
+                        <div class="bg-white p-5 rounded-xl shadow-md hover:shadow-xl transition-shadow border border-gray-200">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-2">${product.name}</h2>
+                            <p class="text-2xl font-bold text-green-600 mb-4">${parseFloat(product.price).toLocaleString()} VNĐ</p>
+                            <p class="text-gray-600 text-sm mb-6 line-clamp-2">${product.description || 'Không có mô tả'}</p>
+                            <button class="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors">
+                                Chi tiết
+                            </button>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error("Lỗi khi lấy dữ liệu:", error);
+            }
+        }
+
+        // Chạy hàm khi trang web tải xong
+        fetchProducts();
+    </script>
+</body>
+</html>
